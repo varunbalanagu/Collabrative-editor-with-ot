@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collaborative Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+
+  <main class="shell">
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">Spring Boot + WebSockets + OT</p>
+        <h1>Collaborative Editor</h1>
+        <p class="lead">Create documents, open live sessions, and watch edits converge in real time.</p>
+      </div>
+      <div class="hero-meta">
+        <span class="pill" id="connectionState">Disconnected</span>
+        <span class="pill subtle" id="activeDocState">No document selected</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <section class="card panel">
+        <div class="panel-header">
+          <h2>Documents</h2>
+          <button class="ghost" id="refreshDocsBtn">Refresh</button>
+        </div>
+
+        <form id="createDocForm" class="stack">
+          <label>
+            <span>Title</span>
+            <input id="docTitle" type="text" placeholder="Project Notes" required>
+          </label>
+          <label>
+            <span>Initial content</span>
+            <textarea id="docContent" rows="4" placeholder="Write the first version here..."></textarea>
+          </label>
+          <button type="submit" class="primary">Create document</button>
+        </form>
+
+        <div class="list-wrap">
+          <div class="panel-subtitle">Existing documents</div>
+          <div id="docsList" class="list"></div>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-header">
+          <h2>Workspace</h2>
+          <button class="ghost danger" id="leaveBtn" disabled>Leave session</button>
+        </div>
+
+        <div class="stack compact">
+          <label>
+            <span>Document ID</span>
+            <input id="documentId" type="text" placeholder="Select a document" readonly>
+          </label>
+          <div class="two-col">
+            <label>
+              <span>User ID</span>
+              <input id="userId" type="text" value="user-1">
+            </label>
+            <label>
+              <span>Username</span>
+              <input id="username" type="text" value="Alice">
+            </label>
+          </div>
+          <div class="two-col">
+            <button id="joinBtn" class="primary" type="button" disabled>Join session</button>
+            <button id="loadBtn" class="secondary" type="button" disabled>Load document</button>
+          </div>
+        </div>
+
+        <label class="editor-block">
+          <div class="panel-subtitle">Document content</div>
+          <textarea id="editor" rows="10" placeholder="Join a session to start editing..." disabled></textarea>
+        </label>
+
+        <section class="ot-panel">
+          <div class="panel-subtitle">OT and Session Properties</div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span>Local Version</span>
+              <strong id="localVersion">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Last Client Version</span>
+              <strong id="lastClientVersion">-</strong>
+            </div>
+            <div class="stat-box">
+              <span>Last Server Version</span>
+              <strong id="lastServerVersion">-</strong>
+            </div>
+            <div class="stat-box">
+              <span>Active Users</span>
+              <strong id="activeUsersCount">0</strong>
+            </div>
+          </div>
+
+          <div class="two-col inspector-grid">
+            <div class="inspector-card">
+              <h3>Last Operation</h3>
+              <p id="lastOperation">No operation yet</p>
+            </div>
+            <div class="inspector-card">
+              <h3>Cursor Map</h3>
+              <p id="cursorMap">No cursor updates yet</p>
+            </div>
+          </div>
+
+          <div class="two-col inspector-grid">
+            <div class="inspector-card">
+              <h3>Inbound Message</h3>
+              <pre id="inboundMessage">-</pre>
+            </div>
+            <div class="inspector-card">
+              <h3>Outbound Message</h3>
+              <pre id="outboundMessage">-</pre>
+            </div>
+          </div>
+        </section>
+
+        <div class="two-col op-block">
+          <label>
+            <span>Insert position</span>
+            <input id="insertPos" type="number" min="0" value="0">
+          </label>
+          <label>
+            <span>Insert text</span>
+            <input id="insertText" type="text" placeholder="Hello">
+          </label>
+        </div>
+
+        <div class="two-col op-block">
+          <label>
+            <span>Delete position</span>
+            <input id="deletePos" type="number" min="0" value="0">
+          </label>
+          <label>
+            <span>Delete length</span>
+            <input id="deleteLength" type="number" min="1" value="1">
+          </label>
+        </div>
+
+        <div class="two-col actions">
+          <button id="sendInsertBtn" class="primary" type="button" disabled>Send insert</button>
+          <button id="sendDeleteBtn" class="secondary" type="button" disabled>Send delete</button>
+        </div>
+
+        <div class="two-col actions">
+          <button id="sendCursorBtn" class="ghost" type="button" disabled>Broadcast cursor</button>
+          <button id="saveBtn" class="ghost" type="button" disabled>Save local snapshot</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="card panel log-panel">
+      <div class="panel-header">
+        <h2>Activity log</h2>
+        <button class="ghost" id="clearLogBtn">Clear</button>
+      </div>
+      <div id="log" class="log"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
